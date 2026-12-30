@@ -1,8 +1,7 @@
 #include "../inc/keyboard.hpp"
-#include "../inc/util.hpp"
+#include "../inc/common.hpp"
 #include "../inc/audio.hpp"
 #include "../inc/synth.hpp"
-#include <cstddef>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -12,8 +11,6 @@
 #include <stdexcept>
 
 
-
-// A compressed sample rate that was used in some hardware GBA games.
 static bool sdl_init(void);
 static void sdl_deinit(void);
 static void sdl_print_version(void);

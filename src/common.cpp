@@ -1,8 +1,5 @@
-#include "../inc/util.hpp"
+#include "../inc/common.hpp"
 #include <cmath>
-#include <memory>
-#include <cstddef>
-#include <iostream>
 
 static constexpr unsigned int midi_velocity_max = 127;
 

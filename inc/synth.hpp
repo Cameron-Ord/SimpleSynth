@@ -53,7 +53,7 @@ public:
 private:
     unsigned int flags = DISTORTION_ENABLED | USE_SOFT_CLIPPING;
     bool compressing = false;
-    double gain = 2.5;
+    double gain = 2.0;
     double attack = 0.05;
     double release = 0.01;
 };
@@ -71,7 +71,7 @@ public:
     double run(int sample_rate);
 private:
     double phase = 0.0;
-    double rate = 6.5;
+    double rate = 6.0;
     double depth = 2.0;
 };
 
@@ -119,12 +119,12 @@ private:
     double attack_rate = 0.0;
     double decay_rate = 0.0;
     double release_rate = 0.0;
-    unsigned int ATK = 800;
-    unsigned int DEC = 900;
-    unsigned int REL = 750;
+    unsigned int ATK = 200;
+    unsigned int DEC = 650;
+    unsigned int REL = 500;
     double SUS = 0.7;
-    double svf_filter_base_cutoff = 1000.0;
-    double svf_filter_max_cutoff = 4000.0;
+    double svf_filter_base_cutoff = 500.0;
+    double svf_filter_max_cutoff = 3500.0;
     double svf_resonance = 0.707;
 };
 
@@ -191,13 +191,13 @@ private:
     double velocity = 0.0;
     unsigned int midi_key = 0;
     unsigned int state = OFF;
-    unsigned int portamento_time_ms = 10;
+    unsigned int portamento_time_ms = 5;
     double env_value = 0.0;
 };
 
 class Synth {
 public:
-    static constexpr size_t volume_max = 10.0;
+    static constexpr size_t volume_max = 1.0;
     static constexpr size_t volume_min = 0.0;
     static constexpr size_t voice_count = 16;
     static constexpr int sample_rate = 48000;

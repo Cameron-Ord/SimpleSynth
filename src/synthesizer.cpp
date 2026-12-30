@@ -1,7 +1,6 @@
 #include "../inc/synth.hpp"
-#include "../inc/util.hpp"
+#include "../inc/common.hpp"
 #include <cmath>
-#include <iostream>
 static constexpr double PI = 3.1415926535897932384626433832795;
 static constexpr double EPS = 0.01;
 
@@ -15,10 +14,7 @@ static double poly_blep(double t, double dt);
 static double synth_tree(size_t type, double phase, double phase_inc, double pulse_cycle, double amplitude);
 
 static const std::vector<Oscillator> DEFAULT_OSCILLATOR_LIST = { 
-    Oscillator(SAW, 1.0, 0.8, 1.0),
-    Oscillator(SAW, 0.99, 0.4, 1.0),
-    Oscillator(SAW, 1.01, 0.4, 1.0),
-    Oscillator(SINE, 1.0, 0.7, 0.5)
+    Oscillator(SQUARE, 1.0, 1.0, 0.50),
 };
 
 //https://www.martin-finke.de/articles/audio-plugins-018-polyblep-oscillator/
@@ -70,7 +66,6 @@ void Compressor::clip_buffer(size_t N, float *buffer) {
         }
     }
 }
-
 //https://github.com/mmitch/syndig/blob/master/src/compressor.c
 void Compressor::block_compressor(size_t N, float *buffer){
     const double neutral = 1.0;
@@ -102,7 +97,6 @@ void Compressor::block_compressor(size_t N, float *buffer){
         }
     }
 }
-
 //https://en.wikipedia.org/wiki/Low-pass_filter#Simple_infinite_impulse_response_filter
 // RC = 1 / 2*PI*Freq
 // dt = 1 / sample_rate
@@ -204,8 +198,6 @@ double Oscillator_State::time_increment(double dt){
 double Oscillator_State::phase_increment(double inc){
     return (phase + inc) >= phase_max ? 0.0 : phase + inc;
 }
-
-
 // https://github.com/mmitch/syndig/blob/master/src/envelope.c#L144
 // Used their method for a simple linear adsr configuration
 double Voice::env_mult(double sample) {
@@ -332,7 +324,7 @@ double Voice::run(int sample_rate) {
 
         const double lowpass_sample = run_low_pass(dt, voice_sample);
         const double state_variable_out = state_variable_filter(lowpass_sample, svf_cutoff_hz, dt, cfg.get_svf_resonance());
-        accumulator += voice_sample;
+        accumulator += state_variable_out;
     }
     return env_mult(accumulator / over_sampling) * velocity;
 }

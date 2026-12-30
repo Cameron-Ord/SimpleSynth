@@ -10,7 +10,7 @@ set(SRCS
     src/keyboard.cpp
     src/audio.cpp
     src/synthesizer.cpp
-    src/conversions.cpp
+    src/common.cpp
 )
 
 add_subdirectory(third_party/SDL3)

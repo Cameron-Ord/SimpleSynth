@@ -1,5 +1,5 @@
 #include "../inc/keyboard.hpp"
-#include "../inc/util.hpp"
+#include "../inc/common.hpp"
 #include "../inc/synth.hpp"
 
 #include <stdexcept>
