@@ -1,7 +1,17 @@
 #ifndef UTIL_HPP
 #define UTIL_HPP
 #include <memory>
+#include <initializer_list>
 
+enum Common_Limits : size_t {
+    MAX_CHAR_LEN = 256,
+    NULLCHAR = '\0'
+};
+
+void prefix_combine(std::initializer_list<char> characters, char* buffer, size_t buf_max);
+void copy_c_str_from_offset(const char *str, const char *prefix_buffer, char *copied);
+bool str_next_char_matches(const char token, const char *const str);
+bool str_starts_with(const char token, const char *const str);
 void print_charstr(const char *msg);
 double midi_note_to_freq(unsigned int note);
 double normalized_midi_velocity(unsigned int velocity);

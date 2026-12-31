@@ -41,7 +41,7 @@ void error_callback(RtMidiError::Type type, const std::string &error_text, void 
     throw std::runtime_error("RtMidi Error: " + error_text);  
 }
 
-MidiContext::MidiContext(void *const error_userdata, void *const synth_userdata) : midi_in(nullptr) {
+Midi_Context::Midi_Context(void *const error_userdata, void *const synth_userdata) : midi_in(nullptr) {
     initialize();
     print_version();
     set_error_callback(error_callback, nullptr);
@@ -50,19 +50,23 @@ MidiContext::MidiContext(void *const error_userdata, void *const synth_userdata)
     midi_in_ignore(false, false, false);
 }
 
-void MidiContext::print_version(void) {
+void Midi_Context::print_version(void) {
     std::cout << "{ RtMidi Version: " << midi_in->getVersion() << " }" << std::endl;
 }
 
-void MidiContext::set_error_callback(void (*error_cb)(RtMidiError::Type type, const std::string &error_text, void *const user_data), void *const userdata){
+void Midi_Context::set_error_callback(void (*error_cb)(RtMidiError::Type type, const std::string &error_text, void *const user_data), void *const userdata){
     midi_in->setErrorCallback(error_cb, userdata);
 }
 
-void MidiContext::open_dft_port(void){
+void Midi_Context::open_dft_port(void){
     midi_in->openPort(0);
 }
 
-void MidiContext::initialize(void){
+void Midi_Context::open_port_given(unsigned int given) {
+    midi_in->openPort(given);
+}
+
+void Midi_Context::initialize(void){
     try {
         midi_in = std::make_unique<RtMidiIn>();
     } catch (RtMidiError &error) {
@@ -74,26 +78,40 @@ void MidiContext::initialize(void){
     }
 }
 
-void MidiContext::set_callback(message_cb callback, void *const userdata){
+void Midi_Context::set_callback(message_cb callback, void *const userdata){
     midi_in->setCallback(callback, userdata);
 }
 
-void MidiContext::midi_in_ignore(bool sysex, bool timing, bool sense){
+void Midi_Context::midi_in_ignore(bool sysex, bool timing, bool sense){
     midi_in->ignoreTypes(sysex, timing, sense);
 }
 
-unsigned int MidiContext::port_count_in() const {
+unsigned int Midi_Context::port_count_in() const {
     return midi_in->getPortCount();    
 }
 
-std::string MidiContext::get_port_name(unsigned int port_number) const {
+std::string Midi_Context::get_port_name(unsigned int port_number) const {
     return midi_in->getPortName(port_number);
 }
 
-void MidiContext::list_ports_in(unsigned int nports) const {
+void Midi_Context::list_ports_in(unsigned int nports) const {
     for(unsigned int p = 0; p < nports; p++){
         std::string name = get_port_name(p);
         std::cout << name << std::endl;
     }
+}
+
+Port_Selection Midi_Context::get_port_by_name(const char *port_name) const {
+    if(!port_name) {
+        return Port_Selection(false, 0);
+    }
+    std::string port_name_given = std::string(port_name);
+    const unsigned int nports = port_count_in();
+    for(unsigned int p = 0; p < nports; p++){
+        if(get_port_name(p) == port_name_given){
+            return Port_Selection(true, p);
+        }
+    }
+    return Port_Selection(false, 0);
 }
 

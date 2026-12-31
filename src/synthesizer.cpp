@@ -302,7 +302,7 @@ double Voice::run_low_pass(double dt, double voice_sample){
 }
 
 double Voice::run(int sample_rate) {
-    const int over_sampling = 2;
+    const int over_sampling = 1;
     const double over_sampled_rate = sample_rate * over_sampling;
     const double dt = 1.0 / over_sampled_rate;
     const double svf_cutoff_hz = cfg.get_svf_base_hz() + (env_value * cfg.get_svf_max_hz());

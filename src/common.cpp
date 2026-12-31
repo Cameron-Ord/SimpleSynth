@@ -1,5 +1,6 @@
 #include "../inc/common.hpp"
 #include <cmath>
+#include <iostream>
 
 static constexpr unsigned int midi_velocity_max = 127;
 
@@ -56,4 +57,67 @@ double step(double current, double prev, double coefficient) {
 
 double clamp_exponential(double EPS, double target, double actual){
     return std::abs(target - actual) <= EPS ? target : actual;   
+}
+
+bool str_starts_with(const char token, const char *const str){
+    const size_t len = strnlen(str, MAX_CHAR_LEN);
+    if(len > 0) {
+        return *str == token;
+    }
+    return false;
+}
+
+bool str_next_char_matches(const char token, const char *const str){
+    const size_t len = strnlen(str, MAX_CHAR_LEN);
+    const char *end = str + len;
+    if(str + 1 != end){
+        return (*(str + 1) == token);
+    }
+    return false;
+}
+
+void copy_c_str_from_offset(const char *str, const char *prefix_buffer, char *copied) {
+    if(!str || !copied || !prefix_buffer){
+        return;
+    }
+
+    const size_t offset = strnlen(prefix_buffer, MAX_CHAR_LEN);
+    const size_t base_len = strnlen(str, MAX_CHAR_LEN);
+    if(!(base_len > 0) || offset >= base_len){
+        return;
+    }
+
+    const char *begin = str + offset;
+    const size_t offset_len = strnlen(begin, MAX_CHAR_LEN - offset);
+    if(!(offset_len > 0)){
+        return;
+    }
+    
+    const char *end = begin + offset_len;
+    char *mutated = copied;
+
+    while(begin != end && *begin != NULLCHAR) {
+        *mutated = *begin;
+        mutated++, begin++;
+    }
+    *mutated = NULLCHAR;
+}
+
+void prefix_combine(std::initializer_list<char> characters, char *buffer, size_t buf_max){
+    if(!buffer) {
+        return;
+    }    
+    
+    if(!(buf_max > 0)){
+        return;
+    }
+    char *begin = buffer;
+    char *end = begin + buf_max;
+    for(char c : characters) {
+        if(begin != end){
+            *begin = c;
+            begin++;
+        }
+    }
+    *begin = NULLCHAR;
 }

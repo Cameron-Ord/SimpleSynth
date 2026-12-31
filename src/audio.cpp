@@ -1,5 +1,6 @@
 #include "../inc/audio.hpp"
 #include "../inc/synth.hpp"
+#include "SDL3/SDL_audio.h"
 #include <iostream>
 
 static constexpr size_t CALLBACK_FRAME_MAX = 128;
@@ -33,11 +34,8 @@ Audio_Sys::Audio_Sys(int synth_channels, int synth_sample_rate)
 : dev(0), stream(NULL), internal({SDL_AUDIO_F32, synth_channels, synth_sample_rate}), output({SDL_AUDIO_F32, 0, 0}) {
 }
 
-int Audio_Sys::get_num_audio_drivers(void){
-    return SDL_GetNumAudioDrivers();
-}
-
-void Audio_Sys::list_audio_drivers(int ndrivers){
+void Audio_Sys::list_audio_drivers(void){
+  const int ndrivers = SDL_GetNumAudioDrivers();
     for(int i = 0; i < ndrivers; i++){
         const char *name = SDL_GetAudioDriver(i);
         if(name){

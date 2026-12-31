@@ -8,8 +8,7 @@ class Audio_Sys {
 public:
   Audio_Sys(int synth_channels, int synth_sample_rate);
   ~Audio_Sys(void) = default;
-  int get_num_audio_drivers(void);
-  void list_audio_drivers(int ndrivers);
+  void list_audio_drivers(void);
   void open(void *const userdata);
   void close(void);
   void set_audio_callback(void *const userdata);
@@ -22,7 +21,6 @@ public:
   bool resume(void) const noexcept;
   bool pause(void) const noexcept;
   void clear(void) noexcept;
-
 private:
   unsigned int dev;
   SDL_AudioStream *stream;
