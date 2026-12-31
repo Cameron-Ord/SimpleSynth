@@ -1,17 +1,15 @@
 #ifndef UTIL_HPP
 #define UTIL_HPP
 #include <memory>
-#include <initializer_list>
+#include <string>
 
-enum Common_Limits : size_t {
-    MAX_CHAR_LEN = 256,
-    NULLCHAR = '\0'
+struct Arg_Type {
+    enum types { ARG_TYPE_AUDIO_DEVICE = 0, ARG_TYPE_MIDI_DEVICE };
+    Arg_Type(std::string _prefix, size_t _arg_type): prefix(_prefix), arg_type(_arg_type) {}
+    std::string prefix;
+    size_t arg_type;
 };
 
-void prefix_combine(std::initializer_list<char> characters, char* buffer, size_t buf_max);
-void copy_c_str_from_offset(const char *str, const char *prefix_buffer, char *copied);
-bool str_next_char_matches(const char token, const char *const str);
-bool str_starts_with(const char token, const char *const str);
 void print_charstr(const char *msg);
 double midi_note_to_freq(unsigned int note);
 double normalized_midi_velocity(unsigned int velocity);

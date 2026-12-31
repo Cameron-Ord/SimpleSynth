@@ -10,7 +10,6 @@
 #include <RtMidi.h>
 #include <stdexcept>
 
-
 static bool sdl_init(void);
 static void sdl_deinit(void);
 static void sdl_print_version(void);
@@ -20,39 +19,54 @@ static std::unique_ptr<Midi_Context> create_midi_context(void *const error_userd
 static std::unique_ptr<Synth> create_synth_context(void);
 static void open_audio(Audio_Sys& a, void *const userdata);
 static void parse_args(char *midi_dev_name, char *audio_dev_name, int argc, char **argv);
+static void parse_cmd(std::string argv, std::string& midi_dev_name, std::string& audio_dev_name);
 
-static void parse_args(char *midi_dev_name, char *audio_dev_name, int argc, char **argv){
-    const char cmd_prefix = '-';
-    const char audio_device_prefix = 'D';
-    const char midi_device_prefix = 'M';
-    const char help_prefix = 'h';
+const std::vector<Arg_Type> CMDS = { 
+    Arg_Type("-D", Arg_Type::ARG_TYPE_AUDIO_DEVICE), 
+    Arg_Type("-M", Arg_Type::ARG_TYPE_MIDI_DEVICE) 
+};
 
-    for(size_t i = 1; i < argc; i++) {
-        if(str_starts_with(cmd_prefix, argv[i])){
-            char prefix_buffer[MAX_CHAR_LEN + 1];
-            if(str_next_char_matches(audio_device_prefix, argv[i])){
-                prefix_combine({cmd_prefix, audio_device_prefix}, prefix_buffer, MAX_CHAR_LEN);
-                copy_c_str_from_offset(argv[i], prefix_buffer, audio_dev_name);
-                continue;
+static void parse_args(std::string& midi_dev_name, std::string& audio_dev_name, int argc, char **argv){
+    for(int i = 1; i < argc; i++){
+        parse_cmd(std::string(argv[i]), midi_dev_name, audio_dev_name);
+    }
+}
+
+static void parse_cmd(std::string argv, std::string& midi_dev_name, std::string& audio_dev_name) {
+    const size_t arg_len = argv.size();
+    if(!(arg_len > 0)){
+        return;
+    }
+
+    for(size_t i = 0; i < CMDS.size(); i++){
+        const std::string prefix = CMDS[i].prefix;
+        const size_t prefix_len = prefix.size();
+        const std::string prefix_substr = argv.substr(0, prefix_len);
+
+        if(prefix.compare(prefix_substr) == 0) {
+            std::string content;
+            if(arg_len > prefix_len) {
+                content = argv.substr(prefix_len, arg_len - prefix_len);
             }
             
-            if(str_next_char_matches(help_prefix, argv[i])){
-                // not impl
-                continue;
-            }
+            switch(CMDS[i].arg_type) {
+                default: break;
 
-            if(str_next_char_matches(midi_device_prefix, argv[i])){
-                prefix_combine({cmd_prefix, midi_device_prefix}, prefix_buffer, MAX_CHAR_LEN);
-                copy_c_str_from_offset(argv[i], prefix_buffer, midi_dev_name);
-                continue;
+                case Arg_Type::ARG_TYPE_AUDIO_DEVICE: {
+                    audio_dev_name = content;
+                }break;
+
+                case Arg_Type::ARG_TYPE_MIDI_DEVICE: {
+                    midi_dev_name = content;
+                }break;
             }
         }
     }
 }
 
 int main(int argc, char **argv){
-    char midi_dev_name[MAX_CHAR_LEN + 1];
-    char audio_dev_name[MAX_CHAR_LEN + 1];
+    std::string midi_dev_name;
+    std::string audio_dev_name;
 
     if(argc > 1 && argc < 4){
         parse_args(midi_dev_name, audio_dev_name, argc, argv);
@@ -61,10 +75,6 @@ int main(int argc, char **argv){
         std::cout << "See -h for options" << std::endl;
         return EXIT_SUCCESS;
     }
-
-    std::cout << "done: " << midi_dev_name << std::endl;
-    std::cout << "done: " << audio_dev_name << std::endl;
-    
 
     if(!sdl_init()){
         return EXIT_FAILURE;
